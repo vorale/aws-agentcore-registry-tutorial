@@ -155,19 +155,20 @@ AWS Agent Registry is a component of Amazon Bedrock AgentCore, entering Preview 
 
 ### 3.4 Architecture
 
-```
-┌─────────────────────────────────────────────────────┐
-│                  AWS AgentCore                       │
-│                                                     │
-│  ┌─────────────┐  ┌──────────────┐  ┌────────────┐ │
-│  │   Registry   │  │   Runtime    │  │Observability│ │
-│  │  (Discovery) │  │  (Execution) │  │ (Monitoring)│ │
-│  │             │  │              │  │            │ │
-│  │ • Register  │  │ • Deploy     │  │ • Logs     │ │
-│  │ • Search    │  │ • A2A/MCP/HTTP│ │ • Traces   │ │
-│  │ • Govern    │  │ • Auto-scale │  │ • Metrics  │ │
-│  └─────────────┘  └──────────────┘  └────────────┘ │
-└─────────────────────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 3
+  block:agentcore:3
+    columns 3
+    A["🔍 Registry\n(Discovery)\n\n• Register\n• Search\n• Govern"]
+    B["⚙️ Runtime\n(Execution)\n\n• Deploy Agents\n• A2A/MCP/HTTP\n• Auto-scale"]
+    C["📊 Observability\n(Monitoring)\n\n• Logs\n• Traces\n• Metrics"]
+  end
+
+  style agentcore fill:#f0f4ff,stroke:#4a90d9,stroke-width:2px
+  style A fill:#e8f5e9,stroke:#43a047
+  style B fill:#fff3e0,stroke:#fb8c00
+  style C fill:#fce4ec,stroke:#e53935
 ```
 
 ---
@@ -213,26 +214,16 @@ This is the core section of the tutorial. We built a **real, running** A2A Agent
 
 ### 5.1 Architecture Overview
 
-```
-                    ┌──────────────────┐
-                    │  AWS AgentCore   │
-                    │    Registry      │
-                    │                  │
-                    │ ③ Register Card  │
-                    │ ④ Search/Discover│
-                    └────────┬─────────┘
-                             │
-    ┌────────────┐   ②⑤ A2A Invoke   ┌──────────────────┐
-    │   Client   │◄──────────────────►│  AgentCore       │
-    │  (Python   │   JSON-RPC 2.0    │  Runtime         │
-    │   script)  │                    │                  │
-    └────────────┘                    │  Travel Agent    │
-                                      │  ├─ Flight Search│
-      ① Verify Agent is live          │  ├─ Hotel Search │
-      ② Register to Registry          │  └─ Itinerary   │
-      ③ Search & Discover             │                  │
-      ④ Retrieve Agent Card           │  Claude Haiku    │
-      ⑤ Invoke Agent                  └──────────────────┘
+```mermaid
+flowchart TB
+    Client["🖥️ Client\n(Python script)"]
+    Registry["🔍 AWS AgentCore\nRegistry"]
+    Runtime["⚙️ AgentCore Runtime\n\nTravel Agent\n├─ Flight Search\n├─ Hotel Search\n└─ Itinerary Planner\n\nClaude Haiku"]
+
+    Client -- "① Verify Agent is live\n②⑤ A2A Invoke (JSON-RPC 2.0)" --> Runtime
+    Runtime -- "Response" --> Client
+    Client -- "② Register Agent Card\n③ Search & Discover\n④ Retrieve Agent Card" --> Registry
+    Registry -- "Search results / Agent Card" --> Client
 ```
 
 ### 5.2 Prerequisites: Deploy a Real A2A Agent

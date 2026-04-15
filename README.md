@@ -155,19 +155,20 @@ AWS Agent Registry 是 Amazon Bedrock AgentCore 中的一个组件，于 2026 �
 
 ### 3.4 架构位置
 
-```
-┌─────────────────────────────────────────────────────┐
-│                  AWS AgentCore                       │
-│                                                     │
-│  ┌─────────────┐  ┌──────────────┐  ┌────────────┐ │
-│  │   Registry   │  │   Runtime    │  │ Observability│ │
-│  │  (发现层)    │  │  (运行层)    │  │  (监控层)   │ │
-│  │             │  │              │  │            │ │
-│  │ • 注册      │  │ • 部署 Agent │  │ • 日志     │ │
-│  │ • 搜索      │  │ • A2A/MCP/HTTP│ │ • 追踪     │ │
-│  │ • 治理      │  │ • 自动扩缩   │  │ • 指标     │ │
-│  └─────────────┘  └──────────────┘  └────────────┘ │
-└─────────────────────────────────────────────────────┘
+```mermaid
+block-beta
+  columns 3
+  block:agentcore:3
+    columns 3
+    A["🔍 Registry\n(发现层)\n\n• 注册\n• 搜索\n• 治理"]
+    B["⚙️ Runtime\n(运行层)\n\n• 部署 Agent\n• A2A/MCP/HTTP\n• 自动扩缩"]
+    C["📊 Observability\n(监控层)\n\n• 日志\n• 追踪\n• 指标"]
+  end
+
+  style agentcore fill:#f0f4ff,stroke:#4a90d9,stroke-width:2px
+  style A fill:#e8f5e9,stroke:#43a047
+  style B fill:#fff3e0,stroke:#fb8c00
+  style C fill:#fce4ec,stroke:#e53935
 ```
 
 ---
@@ -213,26 +214,16 @@ AWS Agent Registry 是 Amazon Bedrock AgentCore 中的一个组件，于 2026 �
 
 ### 5.1 整体架构
 
-```
-                    ┌──────────────────┐
-                    │  AWS AgentCore   │
-                    │    Registry      │
-                    │                  │
-                    │  ③ 注册 Agent Card│
-                    │  ④ 搜索发现      │
-                    └────────┬─────────┘
-                             │
-    ┌────────────┐    ②⑤ A2A 调用    ┌──────────────────┐
-    │  客户端     │◄──────────────────►│  AgentCore       │
-    │ (Python    │   JSON-RPC 2.0    │  Runtime         │
-    │  脚本)     │                    │                  │
-    └────────────┘                    │  Travel Agent    │
-                                      │  ├─ 航班搜索     │
-         ① 验证 Agent 可用            │  ├─ 酒店搜索     │
-         ② 注册到 Registry            │  └─ 行程规划     │
-         ③ 搜索发现                    │                  │
-         ④ 获取 Agent Card            │  Claude Haiku    │
-         ⑤ 调用 Agent                 └──────────────────┘
+```mermaid
+flowchart TB
+    Client["🖥️ 客户端\n(Python 脚本)"]
+    Registry["🔍 AWS AgentCore\nRegistry"]
+    Runtime["⚙️ AgentCore Runtime\n\nTravel Agent\n├─ 航班搜索\n├─ 酒店搜索\n└─ 行程规划\n\nClaude Haiku"]
+
+    Client -- "① 验证 Agent 可用\n②⑤ A2A 调用 (JSON-RPC 2.0)" --> Runtime
+    Runtime -- "响应" --> Client
+    Client -- "② 注册 Agent Card\n③ 搜索发现\n④ 获取 Agent Card" --> Registry
+    Registry -- "搜索结果 / Agent Card" --> Client
 ```
 
 ### 5.2 前置准备：部署真实 A2A Agent
