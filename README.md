@@ -550,7 +550,8 @@ aws bedrock-agentcore-control delete-registry \
 
 ```
 agentcore-registry-test/
-├── README.md                            ← 本教程
+├── README.md                            ← 本教程（中文）
+├── README_EN.md                         ← 本教程（英文）
 ├── agent-card.json                      ← Agent Card 示例
 ├── .gitignore
 ├── images/
