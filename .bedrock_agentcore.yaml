@@ -1,0 +1,41 @@
+default_agent: travel_agent
+agents:
+  travel_agent:
+    name: travel_agent
+    entrypoint: e2e-demo/agent/main.py
+    platform: linux/arm64
+    container_runtime: docker
+    source_path: e2e-demo/agent
+    aws:
+      execution_role: arn:aws:iam::123456789012:role/AmazonBedrockAgentCoreSDKRuntime-us-west-2-abc123def456
+      execution_role_auto_create: false
+      account: '123456789012'
+      region: us-west-2
+      ecr_repository: 123456789012.dkr.ecr.us-west-2.amazonaws.com/bedrock-agentcore-travel_agent
+      ecr_auto_create: false
+      network_configuration:
+        network_mode: PUBLIC
+        network_mode_config: null
+      protocol_configuration:
+        server_protocol: A2A
+      observability:
+        enabled: false
+    bedrock_agentcore:
+      agent_id: travel_agent-EXAMPLE123
+      agent_arn: arn:aws:bedrock-agentcore:us-west-2:123456789012:runtime/travel_agent-EXAMPLE123
+      agent_session_id: null
+    codebuild:
+      project_name: bedrock-agentcore-travel_agent-builder
+      execution_role: arn:aws:iam::123456789012:role/AmazonBedrockAgentCoreSDKCodeBuild-us-west-2-abc123def456
+      source_bucket: bedrock-agentcore-codebuild-sources-123456789012-us-west-2
+    memory:
+      mode: NO_MEMORY
+      memory_id: null
+      memory_arn: null
+      memory_name: null
+      event_expiry_days: 30
+      first_invoke_memory_check_done: false
+      was_created_by_toolkit: false
+    authorizer_configuration: null
+    request_header_configuration: null
+    oauth_configuration: null

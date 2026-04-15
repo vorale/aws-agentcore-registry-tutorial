@@ -1,0 +1,24 @@
+{
+  "name": "My Agent",
+  "description": "Brief description of what this agent does",
+  "url": "https://api.example.com/a2a",
+  "version": "1.0.0",
+  "protocolVersion": "0.3",
+  "capabilities": {},
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "default-skill",
+      "name": "Default Skill",
+      "description": "Description of what this skill does",
+      "tags": [
+        "general"
+      ]
+    }
+  ]
+}
